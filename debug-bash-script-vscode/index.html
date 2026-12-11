@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to debug a bash script in VS Code (breakpoints, step, variables)</title>
+<meta name="description" content="Step-by-step: debug a bash script in VS Code, Cursor or VSCodium with breakpoints, stepping, watch and the Variables panel. launch.json example, arguments, stdin, macOS bash 5, containers and WSL.">
+<link rel="canonical" href="https://arvtekearn.github.io/bash-debug-maintained/debug-bash-script-vscode/">
+<meta property="og:type" content="article"><meta property="og:title" content="How to debug a bash script in VS Code (breakpoints, step, variables)">
+<meta property="og:description" content="Step-by-step: debug a bash script in VS Code, Cursor or VSCodium with breakpoints, stepping, watch and the Variables panel. launch.json example, arguments, stdin, macOS bash 5, containers and WSL."><meta property="og:url" content="https://arvtekearn.github.io/bash-debug-maintained/debug-bash-script-vscode/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#1e5aa8;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#6ea8ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap;display:inline-block}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto}code{background:var(--code);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+blockquote{margin:0;padding:4px 14px;border-left:4px solid var(--bd);color:var(--mut)}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to debug a bash script in VS Code (breakpoints, step, variables)", "description": "Step-by-step: debug a bash script in VS Code, Cursor or VSCodium with breakpoints, stepping, watch and the Variables panel. launch.json example, arguments, stdin, macOS bash 5, containers and WSL.", "url": "https://arvtekearn.github.io/bash-debug-maintained/debug-bash-script-vscode/", "dateModified": "2026-12-11"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/bash-debug-maintained/">Bash Debug (Maintained)</a><nav><a href="https://arvtekearn.github.io/bash-debug-maintained/">Home</a><a href="https://arvtekearn.github.io/bash-debug-maintained/variables-panel/">Variables panel</a><a href="https://arvtekearn.github.io/bash-debug-maintained/cannot-find-module-npm-which/">npm-which error</a><a href="https://arvtekearn.github.io/bash-debug-maintained/arithmetic-syntax-error-hover/">Arithmetic error</a><a href="https://arvtekearn.github.io/bash-debug-maintained/debug-bash-script-vscode/">How to debug</a><a href="https://arvtekearn.github.io/bash-debug-maintained/wsl-windows/">Windows / WSL</a><a href="https://arvtekearn.github.io/bash-debug-maintained/bash-debug-alternative/">Why a fork</a><a href="https://arvtekearn.github.io/bash-debug-maintained/faq/">FAQ</a></nav></header>
+<main>
+
+<h1>How to debug a bash script in VS Code</h1>
+<p class="lead">VS Code has no bash debugger built in. Bash Debug (Maintained) adds one, built on bashdb (included).
+Requirements: bash 4 or newer; on Windows, WSL.</p>
+<h2>1. Install</h2>
+<p>Install <strong>Bash Debug (Maintained)</strong> (<a href="https://open-vsx.org/extension/arvtekearn/bash-debug-maintained">Open VSX</a>; VS Code Marketplace listing coming soon,
+see <a href="#install">Install</a>).</p>
+<h2>2. Start debugging</h2>
+<p>Open your <code>.sh</code> file and press <strong>F5</strong>. That's it: without a <code>launch.json</code>, the
+open file is debugged. To keep a configuration (arguments, working directory&hellip;), use <strong>Run &rarr; Add
+Configuration&hellip; &rarr; Bash Debug</strong>:</p>
+<pre><code>{
+    "type": "bashdb",
+    "request": "launch",
+    "name": "Bash-Debug",
+    "program": "${file}",
+    "args": [],
+    "stopOnEntry": false
+}</code></pre>
+<h2>3. Breakpoints and stepping</h2>
+<ul>
+<li>Click in the gutter to set a breakpoint; right-click for a conditional one.</li>
+<li>F10 step over, F11 step into a function, Shift+F11 step out, F5 continue.</li>
+<li><code>"stopOnEntry": true</code> stops on the first line; <code>false</code> runs to your first breakpoint.</li>
+</ul>
+<h2>4. Look at variables</h2>
+<p>The Variables panel lists what your script set (<a href="https://arvtekearn.github.io/bash-debug-maintained/variables-panel/">details</a>); hover a
+<code>$VAR</code> in the editor; add expressions to Watch; type bashdb commands or expressions in the Debug Console.</p>
+<h2>Arguments, environment, stdin</h2>
+<pre><code>"args": ["--dry-run", "input.txt"],      // or "argsString": "--dry-run input.txt"
+"cwd": "${workspaceFolder}",
+"env": { "LOG_LEVEL": "debug" },
+"terminalKind": "integrated"              // for scripts that read from stdin (read, select)</code></pre>
+<p>To be asked for the script each time, use <code>"program": "${command:SelectScriptName}"</code> or
+<code>"${command:AskForScriptName}"</code>.</p>
+<h2>macOS</h2>
+<p>macOS ships bash 3.2. Install a current one with <code>brew install bash</code> and set
+<code>"pathBash": "/opt/homebrew/bin/bash"</code> (Apple silicon) or <code>/usr/local/bin/bash</code> (Intel).</p>
+<h2>Containers, SSH, WSL remote</h2>
+<p>Open the folder with Remote - SSH, Dev Containers or WSL: the extension runs on the remote side next to bash.
+The fork fixed the &ldquo;/dev/stdin: No such device or address&rdquo; error seen when the debugger runs under the
+VS Code server, and works without <code>pkill</code> in slim images. Windows without a remote window:
+<a href="https://arvtekearn.github.io/bash-debug-maintained/wsl-windows/">Windows and WSL</a>.</p>
+
+<h2 id="install">Install</h2>
+<ul>
+<li><strong>VS Code</strong>: the Marketplace listing (<code>arvtekearn.bash-debug-maintained</code>) is <em>coming soon</em>. Until then, download the <code>.vsix</code> from <a href="https://open-vsx.org/extension/arvtekearn/bash-debug-maintained">Open VSX</a> or the <a href="https://github.com/ArvtekEarn/bash-debug-maintained/releases/latest">GitHub release</a>, then Extensions view &rarr; <code>&hellip;</code> menu &rarr; <em>Install from VSIX&hellip;</em>, or <code>code --install-extension bash-debug-maintained.vsix</code>.</li>
+<li><strong>Cursor, VSCodium, Windsurf, Gitpod, Eclipse Theia</strong>: <a href="https://open-vsx.org/extension/arvtekearn/bash-debug-maintained">Open VSX</a>
+(search &ldquo;Bash Debug (Maintained)&rdquo; in the Extensions view), or <code>codium --install-extension arvtekearn.bash-debug-maintained</code>.</li>
+</ul>
+<p>Then disable the original <strong>Bash Debug</strong> (<code>rogalmic.bash-debug</code>): both register the <code>bashdb</code> debugger type, so only one may be enabled.
+The fork offers to show it to you once. Your existing configuration keeps working.</p>
+
+
+<p class="help"><strong>Something not working?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/bash-debug-maintained/issues/new">GitHub</a> with a code sample and your settings: it gets read and answered.</p>
+</main>
+<footer>MIT. Fork of Bash Debug &copy; Microsoft Corporation, Micha&#322; Rogali&#324;ski. Bundled bashdb &copy; Rocky Bernstein, GPL-2.0-or-later. Not affiliated with Microsoft or the original authors. Updated 2026-12-11.
+<a href="https://github.com/ArvtekEarn/bash-debug-maintained">Source</a> &middot; Marketplace: coming soon &middot; <a href="https://open-vsx.org/extension/arvtekearn/bash-debug-maintained">Open VSX</a>
+&middot; Other maintained forks: <a href="https://arvtekearn.github.io/doxygen-comments-maintained/">Doxygen Comment Generator (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/autodocstring-maintained/">autoDocstring (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/import-cost-maintained/">Import Cost (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/codemetrics-maintained/">CodeMetrics (Maintained)</a></footer>
+</body></html>
