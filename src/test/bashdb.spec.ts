@@ -46,6 +46,13 @@ const vars = script("vars.sh", [
 for (const bash of bashes) {
     describe(`bundled bashdb on bash ${version(bash)}`, () => {
 
+        it("reads commands when stdin is a socket (VS Code server, Node): no /dev/stdin error", () => {
+            // Node's spawnSync gives the child a socketpair as stdin, like VS Code's terminal-less launch.
+            const out = run(bash, arr, ["next", "examine COMPONENTS[1]"]);
+            assert.doesNotMatch(out, /No such device or address/);
+            assert.match(out, /^b$/m);
+        });
+
         it("hovering ${A[$@]} no longer ends the script (#203)", () => {
             const out = run(bash, arr, ["step", "step", "step", "examine COMPONENTS[$@]", "examine COMPONENTS[1]", "next", "examine v"]);
             assert.doesNotMatch(out, /terminated with code 1/);

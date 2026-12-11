@@ -38,7 +38,18 @@ _Dbg_do_source() {
     _Dbg_tilde_expand_filename "$1"
     if [[ -r "$filename" ]] || [[ "$filename" == '/dev/stdin' ]] ; then
 	# Open new input file descriptor and save number in _Dbg_fd.
-	exec {_Dbg_fdi}<"$filename"
+	# Bash Debug (Maintained): stdin can be a socket that cannot be opened (VS Code
+	# remote / server, containers); skip it quietly instead of printing an error.
+	# (Test the open in a subshell first: "exec ... 2>/dev/null" would silence stderr for good.)
+	# If /dev/stdin cannot be reopened (a socket), read commands from fd 0 itself.
+	if ( exec 9<"$filename" ) 2>/dev/null; then
+	    exec {_Dbg_fdi}<"$filename"
+	elif [[ "$filename" == '/dev/stdin' ]] ; then
+	    _Dbg_fdi=0
+	else
+	    _Dbg_errmsg "Source file \"$filename\" is not readable."
+	    return 3
+	fi
 	_Dbg_fd[++_Dbg_fd_last]=$_Dbg_fdi
 	# We'll store the filename for good measure too.
 	_Dbg_cmdfile+=("$filename")

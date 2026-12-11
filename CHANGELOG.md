@@ -20,6 +20,8 @@ Fork of rogalmic.bash-debug 0.3.9 (June 2020).
 * Script variables named `key`, `result`, `args`, `found`, `count`, `list`, `try`, `rc` … were hidden by bashdb's own
   locals; bashdb internals renamed to `_Dbg_*`.
 * Works without `pkill` (slim containers): signals through `/proc`.
+* No "/dev/stdin: No such device or address" when stdin is a socket (VS Code server, remote, containers):
+  bashdb reads its commands from fd 0 directly.
 * bash version check accepts any bash ≥ 4 (#116).
 
 ### Internal
