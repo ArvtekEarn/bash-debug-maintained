@@ -73,3 +73,7 @@ Michał Rogaliński). Bundled [bashdb](https://github.com/Trepan-Debuggers/bashd
 (`bashdb_dir/COPYING`); our changes to it are under the same licence. The extension code is MIT.
 
 Issues: https://github.com/ArvtekEarn/bash-debug-maintained/issues
+
+---
+
+Built with AI coding agents; every release is reviewed and approved by the maintainer.
