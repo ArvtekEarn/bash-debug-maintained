@@ -1,0 +1,237 @@
+{
+    "name": "bash-debug-maintained",
+    "displayName": "Bash Debug (Maintained)",
+    "version": "1.0.0",
+    "publisher": "arvtekearn",
+    "description": "Bash debugger for VS Code: breakpoints, step, watch, hover, and the Variables panel filled with your script's variables. Maintained fork of Bash Debug (bashdb included): works on bash 5.3, no npm-which crash, reads your existing launch.json.",
+    "author": {
+        "name": "ArvtekEarn"
+    },
+    "license": "MIT",
+    "keywords": [
+        "bash",
+        "debug",
+        "debugger",
+        "bashdb",
+        "shell",
+        "shell script",
+        "sh",
+        "breakpoint",
+        "bash debugger",
+        "multi-root ready"
+    ],
+    "engines": {
+        "vscode": "^1.75.0"
+    },
+    "icon": "images/bash-debug-icon.png",
+    "categories": [
+        "Debuggers"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/ArvtekEarn/bash-debug-maintained.git"
+    },
+    "bugs": {
+        "url": "https://github.com/ArvtekEarn/bash-debug-maintained/issues"
+    },
+    "dependencies": {},
+    "devDependencies": {
+        "@types/mocha": "^10.0.10",
+        "@types/node": "^20.19.0",
+        "@types/vscode": "^1.75.0",
+        "@vscode/debugadapter": "^1.68.0",
+        "@vscode/debugprotocol": "^1.68.0",
+        "@vscode/debugadapter-testsupport": "^1.68.0",
+        "@vscode/test-electron": "^2.5.2",
+        "@vscode/vsce": "^3.9.2",
+        "esbuild": "^0.24.2",
+        "mocha": "^10.8.2",
+        "shell-quote": "^1.8.1",
+        "@types/shell-quote": "^1.7.5",
+        "ts-node": "^10.9.2",
+        "typescript": "~5.6.0"
+    },
+    "scripts": {
+        "vscode:prepublish": "npm run bundle",
+        "lint": "tsc -p ./ --noEmit",
+        "bundle": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --target=node18 --minify && esbuild src/bashDebug.ts --bundle --outfile=dist/bashDebug.js --format=cjs --platform=node --target=node18 --minify",
+        "unit_test": "mocha -r ts-node/register \"src/test/**/*.spec.ts\"",
+        "dap_test": "npm run bundle && mocha --timeout 30000 \"test-dap/**/*.test.js\"",
+        "test": "npm run unit_test && npm run dap_test",
+        "package": "vsce package --no-dependencies",
+        "e2e": "npm run bundle && node e2e/run.js"
+    },
+    "main": "./dist/extension.js",
+    "activationEvents": [
+        "onDebugResolve:bashdb",
+        "onDebugDynamicConfigurations:bashdb",
+        "onDebugInitialConfigurations"
+    ],
+    "contributes": {
+        "breakpoints": [
+            {
+                "language": "shellscript"
+            }
+        ],
+        "debuggers": [
+            {
+                "type": "bashdb",
+                "label": "Bash Debug",
+                "program": "./dist/bashDebug.js",
+                "runtime": "node",
+                "configurationAttributes": {
+                    "launch": {
+                        "required": [
+                            "program"
+                        ],
+                        "properties": {
+                            "args": {
+                                "// type: Array<string> -> warning `Incorrect type. Expected Array<string>` in launch.json": null,
+                                "description": "Command line arguments in array of strings format. (i.e. [\"--opt\", \"arg\"])",
+                                "default": []
+                            },
+                            "argsString": {
+                                "// type: string -> warning `Incorrect type. Expected string` in launch.json": null,
+                                "description": "Command line arguments in string format. (i.e. \"--opt arg\"]. The arguments in this string will be appended to the arguments of `args`, if present.)",
+                                "default": ""
+                            },
+                            "cwd": {
+                                "type": "string",
+                                "description": "Working directory. (i.e. `cd $cwd; bashdb <options> $program` will be executed internally).",
+                                "default": "${workspaceFolder}"
+                            },
+                            "program": {
+                                "type": "string",
+                                "description": "Absolute path to a script. See also: https://code.visualstudio.com/docs/editor/variables-reference",
+                                "default": "${file}"
+                            },
+                            "pathBash": {
+                                "type": "string",
+                                "description": "Specify absolute path to bash. Refer to https://github.com/rogalmic/vscode-bash-debug/blob/master/README.md#usage",
+                                "default": ""
+                            },
+                            "pathBashdb": {
+                                "type": "string",
+                                "description": "Absolute path to bashdb. Default: the bashdb bundled with the extension.",
+                                "default": "/usr/local/bin/bashdb"
+                            },
+                            "pathBashdbLib": {
+                                "type": "string",
+                                "description": "Absolute path to bashdb libs. Default: the bundled ones.",
+                                "default": "/usr/share/bashdb"
+                            },
+                            "pathCat": {
+                                "type": "string",
+                                "description": "Specify absolute path to cat (on Windows, path in Linux Subsystem).",
+                                "default": "cat"
+                            },
+                            "pathMkfifo": {
+                                "type": "string",
+                                "description": "Specify absolute path to mkfifo (on Windows, path in Linux Subsystem).",
+                                "default": "mkfifo"
+                            },
+                            "pathPkill": {
+                                "type": "string",
+                                "description": "Absolute path to pkill. Default: `pkill` found on PATH (on macOS, /usr/bin/pkill is preferred over Homebrew's /usr/local/bin/pkill automatically).",
+                                "default": "pkill"
+                            },
+                            "showDebugOutput": {
+                                "type": "boolean",
+                                "description": "Defines if bashdb output will be visible together with script output.",
+                                "default": true
+                            },
+                            "trace": {
+                                "type": "boolean",
+                                "description": "Enable logging of the Debug Adapter Protocol.",
+                                "default": false
+                            },
+                            "terminalKind": {
+                                "enum": [
+                                    "integrated",
+                                    "external",
+                                    "debugConsole"
+                                ],
+                                "description": "Can be set to 'integrated', 'external' or 'debugConsole'. Using 'integrated' or 'external' may require explicit terminal interpreter set for workspace.",
+                                "default": "debugConsole"
+                            },
+                            "env": {
+                                "type": "object",
+                                "description": "Environment variables defined as an object with key value pairs - {\"MYVAR\" : \"MY VALUE\"}.",
+                                "default": {}
+                            },
+                            "variablesScope": {
+                                "enum": [
+                                    "script",
+                                    "all",
+                                    "none"
+                                ],
+                                "default": "script",
+                                "description": "What the Variables panel shows: `script` = variables your script set or changed (plus an Environment group), `all` = every shell variable, `none` = only $PWD and $? like the original extension."
+                            },
+                            "stopOnEntry": {
+                                "type": "boolean",
+                                "default": true,
+                                "description": "Stop on the first line of the script. Set to false to run until the first breakpoint."
+                            }
+                        }
+                    }
+                },
+                "initialConfigurations": [
+                    {
+                        "type": "bashdb",
+                        "request": "launch",
+                        "name": "Bash-Debug (simplest configuration)",
+                        "program": "${file}"
+                    }
+                ],
+                "configurationSnippets": [
+                    {
+                        "label": "Bash-Debug (hardcoded script name)",
+                        "description": "Debug a bash script (specify the path to the script in launch.json)",
+                        "body": {
+                            "type": "bashdb",
+                            "request": "launch",
+                            "name": "Bash-Debug (hardcoded script name)",
+                            "cwd": "^\"\\${workspaceFolder}\"",
+                            "program": "^\"\\${workspaceFolder}/path/to/script.sh\"",
+                            "args": []
+                        }
+                    },
+                    {
+                        "label": "Bash-Debug (select script from list of sh files)",
+                        "description": "Debug a bash script (select script from the list of sh files before starting debug)",
+                        "body": {
+                            "type": "bashdb",
+                            "request": "launch",
+                            "name": "Bash-Debug (select script from list of sh files)",
+                            "cwd": "^\"\\${workspaceFolder}\"",
+                            "program": "^\"\\${command:SelectScriptName}\"",
+                            "args": []
+                        }
+                    },
+                    {
+                        "label": "Bash-Debug (type in script name)",
+                        "description": "Debug a bash script (specify the script path before starting debug)",
+                        "body": {
+                            "type": "bashdb",
+                            "request": "launch",
+                            "name": "Bash-Debug (type in script name)",
+                            "cwd": "^\"\\${workspaceFolder}\"",
+                            "program": "^\"\\${command:AskForScriptName}\"",
+                            "args": []
+                        }
+                    }
+                ],
+                "variables": {
+                    "AskForScriptName": "bashDebugMaintained.getProgramName",
+                    "SelectScriptName": "bashDebugMaintained.selectProgramName"
+                }
+            }
+        ],
+        "commands": []
+    },
+    "homepage": "https://github.com/ArvtekEarn/bash-debug-maintained#readme",
+    "sponsor": {
+        "url": "https://github.com/sponsors/ArvtekEarn"
+    }
+}

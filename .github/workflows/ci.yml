@@ -1,0 +1,45 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: bash 5.3 for the tests (Debian package, extracted)
+        run: |
+          curl -sSL -o bash53.deb http://deb.debian.org/debian/pool/main/b/bash/bash_5.3-4+b1_amd64.deb || true
+          if [ -s bash53.deb ]; then dpkg-deb -x bash53.deb bash53 && echo "BASH_EXTRA=$PWD/bash53/usr/bin/bash" >> "$GITHUB_ENV"; fi
+      - run: npm run lint
+      - run: npm test
+      - name: End-to-end in VS Code
+        run: xvfb-run -a node e2e/run.js
+      - run: npx vsce package --no-dependencies -o bash-debug-maintained.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: bash-debug-maintained.vsix
+      - name: GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" bash-debug-maintained.vsix --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md"
+      - name: Publish to Open VSX
+        if: startsWith(github.ref, 'refs/tags/v') && env.OVSX_PAT != ''
+        run: npx --yes ovsx publish bash-debug-maintained.vsix -p "$OVSX_PAT"
+      - name: Publish to VS Code Marketplace
+        if: startsWith(github.ref, 'refs/tags/v') && env.VSCE_PAT != ''
+        run: npx vsce publish --packagePath bash-debug-maintained.vsix -p "$VSCE_PAT"
