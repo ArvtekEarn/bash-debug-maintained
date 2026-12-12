@@ -2,7 +2,7 @@ name: Publish to VS Code Marketplace
 # Publishes the .vsix of the latest release to the VS Code Marketplace (publisher arvtekearn).
 # Runs by hand, on a change to this file, and hourly: it skips quietly while the VSCE_PAT secret or a release is
 # missing, or when that version is already on the Marketplace (public gallery API). So it publishes by itself as soon
-# as VSCE_PAT is added as an organisation secret.
+# as VSCE_PAT is added as an organisation secret (added 12 Dec 2026).
 on:
   workflow_dispatch:
   schedule:
