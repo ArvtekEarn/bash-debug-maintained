@@ -67,6 +67,10 @@ change. The `${command:SelectScriptName}` and `${command:AskForScriptName}` vari
 * `BASH_REMATCH` is overwritten while stepping.
 * Locals of a function are shown in the Script group (bash cannot tell them apart from globals while paused).
 
+## Support
+
+Free and open source, and it stays free. If it saves you time, you can [chip in what you like](https://arvtek.gumroad.com/l/support) (pay what you want): it pays for the fixes and for testing each new VS Code release.
+
 ## Credits and licence
 Fork of [rogalmic/vscode-bash-debug](https://github.com/rogalmic/vscode-bash-debug) (MIT, © Microsoft Corporation,
 Michał Rogaliński). Bundled [bashdb](https://github.com/Trepan-Debuggers/bashdb) by Rocky Bernstein is GPL-2.0-or-later
