@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (16 December 2026)
+
+- Removed the Sponsor link (it pointed to a GitHub Sponsors page that does not exist).
+
 ## 1.0.0 — Bash Debug (Maintained), first release (December 2026)
 
 Fork of rogalmic.bash-debug 0.3.9 (June 2020).
