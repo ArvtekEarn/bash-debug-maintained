@@ -1,7 +1,7 @@
 {
     "name": "bash-debug-maintained",
     "displayName": "Bash Debug (Maintained)",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "publisher": "arvtekearn",
     "description": "Bash debugger for VS Code: breakpoints, step, watch, hover, and the Variables panel filled with your script's variables. Maintained fork of Bash Debug (bashdb included): works on bash 5.3, no npm-which crash, reads your existing launch.json.",
     "author": {
