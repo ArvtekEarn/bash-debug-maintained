@@ -4,7 +4,7 @@ const assert = require("assert");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { spawnSync } = require("child_process");
+const { spawn, spawnSync } = require("child_process");
 const { DebugClient } = require("@vscode/debugadapter-testsupport");
 
 const ROOT = path.join(__dirname, "..");
@@ -76,6 +76,22 @@ function collectOutput(dc) {
     const out = [];
     dc.on("output", (e) => out.push(e.body.output));
     return () => out.join("");
+}
+
+/** Plays VS Code's part of runInTerminal: runs the command and answers (DebugClient drops requests from the adapter). */
+function answerRunInTerminal(dc, onArgs) {
+    const dispatch = dc.dispatch.bind(dc);
+    dc.dispatch = (body) => {
+        const m = JSON.parse(body);
+        if (m.type !== "request" || m.command !== "runInTerminal") {
+            return dispatch(body);
+        }
+        onArgs(m.arguments);
+        // Like VS Code, through a shell that stays the parent: on disconnect the adapter kills its parent's children.
+        const child = spawn("bash", ["-c", '"$@"; exit $?', "terminal", ...m.arguments.args], { cwd: dir, stdio: "ignore" });
+        const json = JSON.stringify({ type: "response", seq: 0, request_seq: m.seq, command: m.command, success: true, body: { processId: child.pid } });
+        dc.outputStream.write(`Content-Length: ${Buffer.byteLength(json)}\r\n\r\n${json}`);
+    };
 }
 
 const version = (bash) => spawnSync(bash, ["-c", "echo $BASH_VERSION"], { encoding: "utf8" }).stdout.trim();
@@ -176,6 +192,23 @@ for (const bash of bashes) {
             const { scopes, vars } = await variablesOf(dc, "Local");
             assert.deepStrictEqual(scopes.map((s) => s.name), ["Local"]);
             assert.deepStrictEqual(vars.map((v) => v.name), ["$PWD", "$?"]);
+        });
+
+        for (const [consoleName, title] of [["foo", "foo"], [undefined, "Bash Debug Console"]]) {
+            it(`consoleName ${consoleName}: asks for a terminal named "${title}" (#1)`, async () => {
+                let asked;
+                answerRunInTerminal(dc, (args) => { asked = args; });
+                const first = await start(dc, launchArgs(bash, { terminalKind: "integrated", stopOnEntry: false, consoleName }), [10]);
+                assert.strictEqual(first.body.reason, "breakpoint");
+                assert.strictEqual(asked.kind, "integrated");
+                assert.strictEqual(asked.title, title);
+            });
+        }
+
+        it("consoleName without a terminal says why it does nothing (#1)", async () => {
+            const output = collectOutput(dc);
+            await start(dc, launchArgs(bash, { consoleName: "foo" }), []);
+            assert.match(output(), /consoleName.*terminalKind/);
         });
 
         it("step into a function and out again", async () => {

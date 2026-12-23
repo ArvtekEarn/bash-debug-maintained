@@ -83,6 +83,16 @@ exports.run = async function () {
         assert.match(output.join(""), /value=changed/);
     });
 
+    await check("consoleName names the integrated terminal (#1)", async () => {
+        events.length = 0;
+        assert.ok(await vscode.debug.startDebugging(folder, "Bash-Debug (named terminal)"));
+        await waitFor(() => events.includes("stopped"), 20000, "stopped");
+        const names = vscode.window.terminals.map((t) => t.name);
+        assert.ok(names.includes("foo"), "terminals: " + names.join(", "));
+        await vscode.debug.activeDebugSession.customRequest("continue", { threadId: 42 });
+        await waitFor(() => events.includes("terminated"), 20000, "terminated");
+    });
+
     console.log(results.join("\n"));
     if (results.some((r) => r.startsWith("FAIL"))) {
         throw new Error(results.filter((r) => r.startsWith("FAIL")).join("\n"));

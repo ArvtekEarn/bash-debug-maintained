@@ -14,6 +14,7 @@ import { getWSLPath, reverseWSLPath, escapeCharactersInBashdbArg, getWSLLauncher
 import { EventSource } from './eventSource';
 import { spawnBashScript, spawnBashScriptSync } from './spawnBash';
 import { pkillCommand } from './pkill';
+import { terminalTitle } from './config';
 import { quote } from 'shell-quote'
 
 export interface LaunchRequestArguments extends DebugProtocol.LaunchRequestArguments {
@@ -33,6 +34,8 @@ export interface LaunchRequestArguments extends DebugProtocol.LaunchRequestArgum
     pathMkfifo: string;
     pathPkill: string;
     terminalKind?: 'integrated' | 'external' | 'debugConsole';
+    /** name of the terminal the script runs in (terminalKind integrated or external) */
+    consoleName?: string;
     showDebugOutput?: boolean;
     /** enable logging the Debug Adapter Protocol */
     trace?: boolean;
@@ -185,6 +188,9 @@ export class BashDebugSession extends LoggingDebugSession {
             `"${args.pathBash}" "${args.pathBashdb}" --quiet --tty "${fifo_path}" --tty_in "${fifo_path}_in" --library "${args.pathBashdbLib}" -- "${args.programEffective}" ${quote(args.args)} ${args.argsString}`);
 
         if (this.launchArgs.terminalKind === "debugConsole" || this.launchArgs.terminalKind === undefined) {
+            if (this.launchArgs.consoleName) {
+                this.sendEvent(new OutputEvent("`consoleName` has no effect in the Debug Console: set `terminalKind` to `integrated` in launch.json.\n", 'console'));
+            }
             spawnBashScript(
                 command,
                 this.launchArgs.pathBash,
@@ -195,7 +201,7 @@ export class BashDebugSession extends LoggingDebugSession {
             const optionalBashPathArgument = (currentShell !== args.pathBash) ? args.pathBash : "";
             const termArgs: DebugProtocol.RunInTerminalRequestArguments = {
                 kind: this.launchArgs.terminalKind,
-                title: "Bash Debug Console",
+                title: terminalTitle(this.launchArgs.consoleName),
                 cwd: ".",
                 args: [currentShell, optionalBashPathArgument, `-c`, command].filter(arg => arg !== ""),
             };

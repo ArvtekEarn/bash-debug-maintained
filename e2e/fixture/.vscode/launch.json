@@ -7,6 +7,15 @@
             "name": "Bash-Debug (simplest configuration)",
             "program": "${workspaceFolder}/main.sh",
             "stopOnEntry": false
+        },
+        {
+            "type": "bashdb",
+            "request": "launch",
+            "name": "Bash-Debug (named terminal)",
+            "program": "${workspaceFolder}/main.sh",
+            "terminalKind": "integrated",
+            "consoleName": "foo",
+            "stopOnEntry": false
         }
     ]
 }

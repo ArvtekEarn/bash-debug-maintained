@@ -73,6 +73,22 @@ with sync_playwright() as p:
     pg.keyboard.press("Control+Shift+y"); time.sleep(2)
     console_text = pg.inner_text("body")
     check("script runs to the end (Debug Console shows value=world and done)", "value=world" in console_text and "done" in console_text, console_text[-1500:])
+    # second configuration: terminalKind integrated + consoleName "foo" (#1); the name is read from the terminal panel
+    pg.keyboard.press("Control+p"); time.sleep(1)
+    pg.keyboard.type("debug Bash-Debug (named terminal)"); time.sleep(2); pg.keyboard.press("Enter")
+    # one terminal: its name is in the panel title; several: in the tabs list
+    tabs = pg.locator(".single-terminal-tab, .terminal-tabs-entry")
+    names = []
+    for _ in range(40):
+        time.sleep(0.5)
+        names = [t.strip() for t in tabs.all_inner_texts() if t.strip()]
+        if names and pg.locator(".debug-toolbar").count():
+            break
+    time.sleep(3)
+    names = [t.strip() for t in tabs.all_inner_texts() if t.strip()]
+    pg.screenshot(path=SHOT.replace(".png", "-terminal.png"))
+    check("consoleName: the integrated terminal is named foo (#1)", any(n.split("\n")[0].strip() == "foo" for n in names), f"terminal names: {names}")
+    pg.keyboard.press("F5"); time.sleep(2)
     b.close()
 
 print("\n".join(results))

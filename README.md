@@ -49,6 +49,7 @@ so your existing configurations keep working.
 | `stopOnEntry` | `true` | stop on the first line |
 | `variablesScope` | `script` | `script`: Script / Arguments / Environment groups; `all`: one flat list; `none`: only `$PWD` and `$?` (original) |
 | `terminalKind` | `debugConsole` | `integrated` or `external` for scripts that read stdin |
+| `consoleName` | `Bash Debug Console` | name of that terminal, e.g. `"foo"`; needs `terminalKind`: `integrated` (an external terminal may ignore it) |
 | `pathBash` | `bash` | bash to use (macOS: install bash 5 with Homebrew and set this) |
 | `pathBashdb`, `pathBashdbLib` | bundled | use another bashdb |
 | `pathCat`, `pathMkfifo`, `pathPkill` | from PATH | |

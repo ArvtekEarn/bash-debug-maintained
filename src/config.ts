@@ -6,6 +6,13 @@ import { findOnPath, defaultPkill } from './which';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type DebugConfiguration = { type: string; name: string; request: string; [key: string]: any };
 
+export const defaultTerminalTitle = "Bash Debug Console";
+
+/** Name of the terminal the script runs in: `consoleName` from launch.json, or the default when missing or blank. */
+export function terminalTitle(consoleName: string | undefined): string {
+    return consoleName?.trim() || defaultTerminalTitle;
+}
+
 /** launch.json without a configuration (F5 on a .sh file): debug the active file. */
 export function defaultLaunchConfig(activeFile: string | undefined, languageId: string | undefined): DebugConfiguration | undefined {
     if (!activeFile || (languageId !== undefined && languageId !== "shellscript")) {
@@ -39,6 +46,9 @@ export function resolveConfig(config: DebugConfiguration, folderPath: string | u
         config.args = [];
     } else if (!Array.isArray(config.args)) {
         return "Please specify `args` as array of strings in launch.json.";
+    }
+    if (config.consoleName !== undefined && typeof config.consoleName !== "string") {
+        return "Please specify `consoleName` as a string in launch.json.";
     }
     if (!config.argsString) { config.argsString = ""; }
     if (!config.env) { config.env = {}; }

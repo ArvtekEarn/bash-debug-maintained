@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 (23 December 2026)
+
+- New `consoleName` setting in launch.json: names the terminal the script runs in when `terminalKind` is `integrated`
+  (#1). Without it the terminal keeps the name "Bash Debug Console".
+- Smaller package: the bash 5.3 used by our tests is no longer shipped inside the extension.
+
 ## 1.0.1 (16 December 2026)
 
 - Removed the Sponsor link (it pointed to a GitHub Sponsors page that does not exist).

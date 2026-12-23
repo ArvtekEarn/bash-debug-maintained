@@ -2,7 +2,7 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { resolveConfig, defaultLaunchConfig, DebugConfiguration } from "../config";
+import { resolveConfig, defaultLaunchConfig, terminalTitle, DebugConfiguration } from "../config";
 import { findOnPath, defaultPkill } from "../which";
 
 const base = (): DebugConfiguration => ({ type: "bashdb", name: "t", request: "launch", program: "/w/s.sh" });
@@ -44,6 +44,20 @@ describe("config - resolveConfig", () => {
         const c = base();
         resolveConfig(c, "C:\\w", "win32", "C:\\ext\\dist");
         assert.ok(String(c.pathBashdb).startsWith("/mnt/c/"), c.pathBashdb);
+    });
+});
+
+describe("config - consoleName (#1)", () => {
+    it("names the terminal, with the old title as default", () => {
+        assert.strictEqual(terminalTitle("foo"), "foo");
+        assert.strictEqual(terminalTitle(undefined), "Bash Debug Console");
+        assert.strictEqual(terminalTitle("  "), "Bash Debug Console");
+    });
+    it("is kept by resolveConfig, and refused when it is not a string", () => {
+        const c = { ...base(), consoleName: "foo" };
+        assert.strictEqual(resolveConfig(c, "/w", "linux", "/e"), undefined);
+        assert.strictEqual(c.consoleName, "foo");
+        assert.match(resolveConfig({ ...base(), consoleName: 5 }, "/w", "linux", "/e")!, /consoleName/);
     });
 });
 
