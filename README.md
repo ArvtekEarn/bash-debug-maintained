@@ -77,4 +77,4 @@ Issues: https://github.com/ArvtekEarn/bash-debug-maintained/issues
 
 ---
 
-Built with AI coding agents; every release is reviewed and approved by the maintainer.
+Built with AI coding agents.
